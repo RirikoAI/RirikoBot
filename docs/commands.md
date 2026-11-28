@@ -287,6 +287,7 @@ See [waifu-tcg.md](waifu-tcg.md) for admins and [tcg-player-guide.md](tcg-player
 | `/game` | `battle`, `duel`, `tcggame` | Duels, expeditions, raids, quests and the town shop. | Everyone |
 | `/item` | `tcgitem`, `items` | Items, enhancing and crafting. | Everyone |
 | `/craft` | `forge` | Crafts gear and potions. | Everyone |
+| `/dismantle` | `salvage`, `scrap` | Destroys enhanced gear and gives back the Crafting Dust its levels cost. | Everyone |
 | `/loadout` | `gear`, `equipment` | Opens the gear menu of a card. | Everyone |
 | `/dungeon` | `tower`, `climb`, `spire` | Climbs the dungeon tower. | Everyone |
 | `/energy` | `stamina` | Shows your energy, bonus energy and next refill. | Everyone |

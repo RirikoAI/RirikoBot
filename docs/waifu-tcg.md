@@ -112,6 +112,8 @@ The player guide explains these in detail. This is the full list of their option
 
 **`/craft`** (aliases `forge`): `recipe`, `quantity` (1 to 10). With no recipe, it opens the crafting menu.
 
+**`/dismantle`** (aliases `salvage`, `scrap`): `id`. Destroys a piece of gear at +1 or higher and gives back all the Crafting Dust its enhancement levels cost. Credits are not refunded. With no id, it opens a menu to pick the piece. With an id, the player presses **Confirm** first. Gear on a card, on the market or in a trade cannot be dismantled.
+
 **`/loadout`** (aliases `gear`, `equipment`): `card_id`. Defaults to your active card.
 
 **`/dungeon`** (aliases `tower`, `climb`, `spire`)
