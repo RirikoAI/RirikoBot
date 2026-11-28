@@ -259,7 +259,8 @@
         "STORY-103",
         "STORY-104",
         "STORY-105",
-        "STORY-205"
+        "STORY-205",
+        "STORY-206"
       ],
       "requires": [
         "EPIC-002",
@@ -3652,6 +3653,79 @@
       "model": "large",
       "handovers": [
         "STORY-205",
+        "EPIC-010"
+      ],
+      "status": "DONE"
+    },
+    {
+      "children": [],
+      "requires": [],
+      "blocks": [],
+      "assignee": null,
+      "claimed_at": null,
+      "blocked_reason": null,
+      "tier_override": null,
+      "id": "STORY-206",
+      "parent": "EPIC-010",
+      "points": 5,
+      "title": "Dismantle Enhanced Gear to Get the Crafting Dust Back (/dismantle)",
+      "description": "Maintainer (2026-11-28): add a dual-dispatch dismantle command for equipment that was enhanced, so players get back the Crafting Dust they put into it. Dismantling destroys the piece and refunds 100% of the dust its enhancement levels cost (credits stay spent). A separate story (STORY-207) revamps /items and renames stamina to energy, so this story stays out of item.command.ts, gear-menu.ts and the economy /inventory and /use commands.",
+      "context": {
+        "files": [
+          "packages/services/src/waifu-tcg/equipment/enhancement-service.ts",
+          "packages/services/src/waifu-tcg/equipment/types.ts",
+          "packages/services/src/waifu-tcg/__tests__/gear-dismantle.test.ts",
+          "apps/bot/src/commands/tcg/dismantle.command.ts",
+          "apps/bot/src/commands/tcg/__tests__/dismantle.command.test.ts",
+          "apps/bot/src/commands/tcg/index.ts",
+          "apps/bot/src/command-set.ts",
+          "apps/bot/src/command-set.test.ts",
+          "apps/bot/src/commands/tcg/info.command.ts",
+          "docs/commands.md",
+          "docs/tcg-player-guide.md",
+          "docs/waifu-tcg.md"
+        ],
+        "symbols": [
+          "EnhancementService.getEnhancementCost",
+          "EnhancementService.enhance",
+          "EnhancementService.getDustBalance",
+          "MAX_ENHANCEMENT_LEVEL",
+          "RARITY_ENHANCEMENT_MULTIPLIERS",
+          "ItemGrantService.grant",
+          "UserInventoryItemRepository.inUserTransaction",
+          "UserInventoryItemRepository.findByUser",
+          "UserInventoryItemRepository.delete",
+          "CRAFTING_DUST_CODE",
+          "openCraftMenu",
+          "buildCraftMenuView",
+          "formatStats",
+          "createEnergyCommand",
+          "registerBotCommands"
+        ],
+        "entry_points": [
+          "apps/bot/src/command-set.ts (registerBotCommands, Waifu TCG block)",
+          "apps/bot/src/commands/tcg/craft-menu.ts (openCraftMenu: the collector-driven select-menu pattern to copy)"
+        ],
+        "codegraph_queries": [
+          "EnhancementService getEnhancementCost enhance getDustBalance",
+          "ItemGrantService grant consume countOwned",
+          "openCraftMenu buildCraftMenuView loadCraftMenuState"
+        ]
+      },
+      "acceptance": [
+        "EnhancementService.getDismantleRefund(rarity, level) returns the sum of getEnhancementCost(rarity, l).dustCost for l from 0 to level - 1, times the exported constant GEAR_DISMANTLE_DUST_REFUND_RATE = 1. Level is clamped to 0..MAX_ENHANCEMENT_LEVEL; +0 returns 0. A test checks RARE +3 = 38 + 75 + 113 = 226 and MYTHIC +10 = 11000.",
+        "EnhancementService.dismantle(userId, userItemId) runs inside inventoryRepo.inUserTransaction: it re-reads the row, deletes it and grants the refund as CRAFTING_DUST with obtainedFrom DISMANTLE_GEAR, all in the same transaction. It returns the item name, rarity, previous level, dust refunded and the new dust balance.",
+        "dismantle refuses, with a player-facing message and nothing changed: a row that is missing or owned by someone else; an item that is not EQUIPMENT or ACCESSORY; a piece at +0 (nothing to refund); a piece equipped to a card (equippedToCardId set or state EQUIPPED, message says to unequip it first); a piece in any state other than IDLE (for example IN_MARKET). Tests on an in-memory SQLite database cover each refusal and a successful dismantle, including that the dust balance rises by the refund and the row is gone.",
+        "New global TCG command `dismantle` (aliases `salvage`, `scrap`), registered in registerBotCommands next to the other Waifu TCG commands. It is global, not in GUILD_SCOPED in command-set.test.ts, and works in servers and DMs. Slash and prefix behave the same: `/dismantle [id]` and `<prefix>dismantle [id]`.",
+        "With no id it opens an interactive menu owned by the caller (message component collector, 180 s, like openCraftMenu): a category select (All, Weapon, Armor, Relic, Ring, Amulet, Talisman), a gear select listing the caller's IDLE, unequipped, enhanced (+1 or higher) gear with its level and refund, paginated at 25 with Prev/Next buttons, a detail view of the selected piece (name, rarity, slot, +level, dust refund, current dust), a red Dismantle button and Close. Dismantling shows a success notice and refreshes the list. Another user pressing the menu gets an ephemeral refusal. An empty list says there is no enhanced gear to dismantle and how to enhance.",
+        "With an id it shows the same detail for that piece with Confirm and Cancel buttons; nothing is destroyed until Confirm is pressed. An invalid or ineligible id replies with the refusal message.",
+        "The menu view is built by a pure exported function, tested without Discord I/O. `pnpm test:file-coverage apps/bot/src/commands/tcg/dismantle.command.ts` passes the thresholds in vitest.config.ts.",
+        "Docs: docs/commands.md lists `/dismantle` in the Waifu TCG table; docs/tcg-player-guide.md explains dismantling gear next to enhancing (refund rule, credits not refunded, equipped gear must be unequipped) and lists it in the command table; info.command.ts mentions /dismantle where it explains Crafting Dust."
+      ],
+      "verify_cmd": "pnpm test:file-coverage apps/bot/src/commands/tcg/dismantle.command.ts && pnpm vitest run apps/bot/src/commands/tcg packages/services/src/waifu-tcg apps/bot/src/command-set.test.ts && pnpm typecheck && pnpm lint --quiet && pnpm format:check && pnpm docs:build",
+      "model": "large",
+      "handovers": [
+        "STORY-206",
         "EPIC-010"
       ],
       "status": "DONE"

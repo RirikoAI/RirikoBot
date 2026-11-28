@@ -1,10 +1,55 @@
 import { DatabaseError } from '@ririko/core';
-import type { GameItemRepository, UserInventoryItemRepository } from '@ririko/database';
-import type { EnhancementCost, EnhancementResult, EquipmentStats } from './types.js';
+import type {
+  GameItem,
+  GameItemRepository,
+  UserInventoryItem,
+  UserInventoryItemRepository,
+} from '@ririko/database';
+import type {
+  EnhancementCost,
+  EnhancementResult,
+  EquipmentStats,
+  GearDismantleResult,
+} from './types.js';
 import { CRAFTING_DUST_CODE } from './catalog.js';
 import { ItemGrantService } from './item-grant.service.js';
 
 export const MAX_ENHANCEMENT_LEVEL = 10;
+
+/** Share of the Crafting Dust spent on a piece's enhancement levels that dismantling it refunds. */
+export const GEAR_DISMANTLE_DUST_REFUND_RATE = 1;
+
+/** The `obtainedFrom` tag on the Crafting Dust a gear dismantle refunds. */
+export const GEAR_DISMANTLE_SOURCE = 'DISMANTLE_GEAR';
+
+/**
+ * Why a piece of gear cannot be dismantled, as a message players see, or null when it can.
+ * Checks only the row and its definition, not who owns it. Pure: no I/O.
+ */
+export function gearDismantleBlocker(
+  invItem: Pick<UserInventoryItem, 'id' | 'enhancementLevel' | 'equippedToCardId' | 'state'>,
+  itemDef: Pick<GameItem, 'name' | 'type'>,
+): string | null {
+  if (itemDef.type !== 'EQUIPMENT' && itemDef.type !== 'ACCESSORY') {
+    return `**${itemDef.name}** is not gear. Only equipment and accessories can be dismantled.`;
+  }
+  if (invItem.equippedToCardId != null || invItem.state === 'EQUIPPED') {
+    return (
+      `**${itemDef.name}** is equipped to a card. Unequip it first with ` +
+      `\`/card action:unequip-gear item_id:${invItem.id}\` or the **Unequip** button in \`/loadout\`.`
+    );
+  }
+  if (invItem.state !== 'IDLE') {
+    return (
+      `**${itemDef.name}** is locked (${invItem.state}), for example listed on the market or in a trade. ` +
+      'Take it off the market or finish the trade first.'
+    );
+  }
+  if (invItem.enhancementLevel <= 0) {
+    return `**${itemDef.name}** is +0, so there is no Crafting Dust to refund. Only enhanced gear can be dismantled.`;
+  }
+  return null;
+}
 
 export const RARITY_ENHANCEMENT_MULTIPLIERS: Record<string, number> = {
   COMMON: 1.0,
@@ -125,6 +170,61 @@ export class EnhancementService {
       dustCost: Math.round(baseDust * multiplier),
       creditCost: Math.round(baseCredits * multiplier),
     };
+  }
+
+  /**
+   * Crafting Dust that dismantling a piece of `rarity` at enhancement `level` refunds: the dust
+   * each of its levels cost (+0 to +1 up to +(level-1) to +level), times
+   * GEAR_DISMANTLE_DUST_REFUND_RATE. Credits are never refunded.
+   */
+  getDismantleRefund(rarity: string, level: number): number {
+    const clamped = Math.max(0, Math.min(MAX_ENHANCEMENT_LEVEL, Math.trunc(level)));
+    let dust = 0;
+    for (let l = 0; l < clamped; l++) dust += this.getEnhancementCost(rarity, l).dustCost;
+    return Math.floor(dust * GEAR_DISMANTLE_DUST_REFUND_RATE);
+  }
+
+  /**
+   * Destroys an enhanced piece of gear and refunds the Crafting Dust its levels cost. The row is
+   * re-read and checked inside the user's inventory transaction, so a second press cannot refund
+   * twice. Throws a player-facing DatabaseError and changes nothing when the piece is not eligible.
+   */
+  async dismantle(userId: string, userItemId: string): Promise<GearDismantleResult> {
+    return this.inventoryRepo.inUserTransaction(userId, async (tx) => {
+      const invItem = await this.inventoryRepo.findById(userItemId, tx);
+      if (!invItem || invItem.userId !== userId) {
+        throw new DatabaseError('Item not found or does not belong to you');
+      }
+      const itemDef = await this.itemRepo.findById(invItem.itemId, tx);
+      if (!itemDef) {
+        throw new DatabaseError('Item definition not found in catalog');
+      }
+      const blocker = gearDismantleBlocker(invItem, itemDef);
+      if (blocker) throw new DatabaseError(blocker);
+
+      const dustRefunded = this.getDismantleRefund(itemDef.rarity, invItem.enhancementLevel);
+      await this.inventoryRepo.delete(invItem.id, tx);
+      const granted = await this.grants.grant(
+        userId,
+        CRAFTING_DUST_CODE,
+        dustRefunded,
+        GEAR_DISMANTLE_SOURCE,
+        tx,
+      );
+      if (!granted) {
+        throw new DatabaseError('Crafting Dust is missing from the item catalog');
+      }
+
+      return {
+        userItemId: invItem.id,
+        itemName: itemDef.name,
+        rarity: itemDef.rarity,
+        subtype: itemDef.subtype,
+        previousLevel: invItem.enhancementLevel,
+        dustRefunded,
+        dustBalance: await this.grants.countOwned(userId, CRAFTING_DUST_CODE, tx),
+      };
+    });
   }
 
   getScaledStats(

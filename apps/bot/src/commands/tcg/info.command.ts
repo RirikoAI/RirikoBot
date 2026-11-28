@@ -113,6 +113,7 @@ export function buildTcgInfoEmbed(
             `### 🔨 The +10 Enhancement System\n` +
             `• Upgrade items from **+0 to +10** using **Crafting Dust** and **Credits**.\n` +
             `• **Crafting Dust**: Obtained by dismantling duplicate cards (\`/card action:dismantle id:<id>\`).\n` +
+            `• Changed your mind? \`/dismantle\` (prefix \`${prefix}dismantle\`) destroys unequipped gear at +1 or higher and gives back all the Crafting Dust its levels cost. Credits are not refunded.\n` +
             `• \`+1 to +3\`: 100% success rate.\n` +
             `• \`+4 to +6\`: +15% stat growth per tier.\n` +
             `• \`+7 to +9\`: Unlocks secondary battle perks (Lifesteal, Burn Resist, etc.).\n` +
@@ -145,7 +146,7 @@ export function buildTcgInfoEmbed(
             `• Only **unequipped** gear is used as an ingredient. Equipped gear is never consumed.\n` +
             `• Gear is crafted 1 at a time. Potions up to 10 at a time.\n\n` +
             `### 🧪 Getting Crafting Dust\n` +
-            `Dismantle duplicate cards (\`/card action:dismantle id:<id>\`), clear dungeon floors, and earn 3★ floor clears.\n\n` +
+            `Dismantle duplicate cards (\`/card action:dismantle id:<id>\`) or enhanced gear (\`/dismantle\`), clear dungeon floors, and earn 3★ floor clears.\n\n` +
             `### ⚙️ Crafting Commands\n` +
             `• Open the crafting menu: \`/craft\` (prefix \`${prefix}craft\`, \`${prefix}forge\`).\n` +
             `• Craft directly: \`/craft recipe:<code> quantity:<n>\` (e.g. \`${prefix}craft POTION_MAJOR_HP 3\`).\n` +

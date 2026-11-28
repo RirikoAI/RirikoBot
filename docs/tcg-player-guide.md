@@ -195,6 +195,17 @@ Enhancing never fails. Each level adds 8% to the base stats. The special effect 
 
 Run `/item action:enhance id:<item>`, or use the **Enhance** button in `/loadout`.
 
+#### Dismantle Gear
+
+Changed your mind about a piece you enhanced? Dismantle it to get its Crafting Dust back. Run `/dismantle` to open a menu: pick a slot, pick a piece, check the refund, then press **Dismantle**. To dismantle one piece by its ID, run `/dismantle id:<item>` and press **Confirm**. Nothing is destroyed before you press the button.
+
+- You get back all the Crafting Dust its levels cost. A Rare piece at +3 gives back 38 + 75 + 113 = 226 dust.
+- The credits you spent on enhancing are not refunded.
+- The piece is destroyed.
+- Only gear at +1 or higher can be dismantled. A +0 piece has no dust to give back.
+- Gear on a card cannot be dismantled. Unequip it first with `/card action:unequip-gear item_id:<item>` or the **Unequip** button in `/loadout`.
+- Gear listed on the market or in a trade cannot be dismantled.
+
 ### 5.4. Crafting
 
 Crafting makes a piece of gear when you spend Crafting Dust and credits. Open the menu with `/craft`, or name a recipe: `/craft recipe:<code> quantity:<number>`.
@@ -234,7 +245,7 @@ Crafting makes a piece of gear when you spend Crafting Dust and credits. Open th
 | Major HP Potion | Potion | Rare | 5 | 12 | 350 | 3 Minor HP Potions |
 | Greater Mana Potion | Potion | Rare | 5 | 15 | 438 | 3 Mana Draughts |
 
-Where to get Crafting Dust: dismantle cards, clear dungeon floors, send expeditions, claim quests and finish adventures.
+Where to get Crafting Dust: dismantle cards, dismantle enhanced gear with `/dismantle`, clear dungeon floors, send expeditions, claim quests and finish adventures.
 
 ### 5.5. Town Shop
 
@@ -450,6 +461,7 @@ Bot owners can change the text and rewards of achievements. The XP counts toward
 | `/loadout [card_id]` | Opens the gear menu. |
 | `/item action:inventory` | Lists your items. |
 | `/item action:enhance id:<item>` | Enhances gear. |
+| `/dismantle [id]` | Destroys enhanced gear and gives back its Crafting Dust. |
 | `/craft [recipe]` | Crafts gear and potions. |
 | `/dungeon action:tutorial` | Starts the tutorial. |
 | `/dungeon action:status` | Shows your energy and next floor. |
