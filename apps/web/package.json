@@ -18,7 +18,7 @@
     "@ririko/services": "workspace:^",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
-    "discord-api-types": "^0.38.59",
+    "discord-api-types": "^0.38.60",
     "next": "~16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -26,10 +26,10 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.13.9",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "rimraf": "^6.1.4",
     "tailwindcss": "^4.3.5",
