@@ -10,3 +10,4 @@ export * from './achievement.command.js';
 export * from './admin.command.js';
 export * from './info.command.js';
 export * from './cards.command.js';
+export * from './dismantle.command.js';

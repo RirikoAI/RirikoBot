@@ -113,6 +113,16 @@ describe('bot command set (STORY-174)', () => {
     for (const name of GUILD_SCOPED) expect(global.has(name)).toBe(false);
   });
 
+  it('registers /dismantle globally with its prefix aliases (STORY-206)', () => {
+    const global = sync.generatePayloads({ scope: 'global' }).map((p) => p.name);
+    expect(global).toContain('dismantle');
+    const command = registry.get('dismantle');
+    expect(command?.metadata.aliases).toEqual(['salvage', 'scrap']);
+    expect(command?.metadata.isGuildOnly).not.toBe(true);
+    expect(registry.get('salvage')?.metadata.name).toBe('dismantle');
+    expect(registry.get('scrap')?.metadata.name).toBe('dismantle');
+  });
+
   it('keeps the legacy aliases prefix-only', () => {
     for (const name of LEGACY_PREFIX_ONLY) {
       const command = registry.get(name);
