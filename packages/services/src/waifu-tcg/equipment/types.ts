@@ -71,6 +71,22 @@ export interface EnhancementResult {
   scaledPerks: string[];
 }
 
+/** What `EnhancementService.dismantle` destroyed and refunded. */
+export interface GearDismantleResult {
+  /** The inventory row id of the destroyed piece. */
+  userItemId: string;
+  itemName: string;
+  rarity: string;
+  /** The gear slot of the piece, e.g. WEAPON or RING. */
+  subtype: string;
+  /** The enhancement level the piece had before it was destroyed. */
+  previousLevel: number;
+  /** Crafting Dust put back into the inventory. */
+  dustRefunded: number;
+  /** Crafting Dust held after the refund. */
+  dustBalance: number;
+}
+
 export interface ConsumableUseResult {
   success: boolean;
   type: 'HP' | 'MANA' | 'ENERGY';
