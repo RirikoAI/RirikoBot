@@ -36,14 +36,14 @@
     "@discordjs/voice": "^0.19.2",
     "@ririko/core": "workspace:*",
     "@ririko/database": "workspace:*",
-    "lavalink-client": "^2.11.0",
+    "lavalink-client": "^2.11.2",
     "opusscript": "^0.1.1",
     "play-dl": "^1.9.7",
     "spotify-url-info": "^3.3.3"
   },
   "devDependencies": {
     "@types/node": "^22.13.9",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "typescript": "^5.8.2"
   }
 }
