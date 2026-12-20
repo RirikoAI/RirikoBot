@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@ririko/core": "workspace:*",
-    "better-sqlite3": "^13.1.1",
+    "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"
   },
@@ -37,7 +37,7 @@
     "@types/node": "^22.13.9",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "typescript": "^5.8.2"
   }
 }
